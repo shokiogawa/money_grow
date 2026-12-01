@@ -31,14 +31,25 @@ class _GardenState extends State<Garden> with SingleTickerProviderStateMixin {
   @override
   void dispose() { wind.dispose(); super.dispose(); }
   Future<void> record() async {
-    final a = TextEditingController(text: '$balance');
-    final b = TextEditingController(text: '$principal');
-    final result = await showDialog<List<int>>(context: context, builder: (ctx) => AlertDialog(title: const Text('資産を記録'), content: Column(mainAxisSize: MainAxisSize.min, children: [TextField(controller:a, keyboardType:TextInputType.number, decoration:const InputDecoration(labelText:'評価額（円）')), TextField(controller:b, keyboardType:TextInputType.number, decoration:const InputDecoration(labelText:'元本（円）'))]), actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('取消')), TextButton(onPressed:(){final x=int.tryParse(a.text), y=int.tryParse(b.text); if(x!=null && y!=null && x>=0 && y>=0) Navigator.pop(ctx,[x,y]);},child:const Text('保存'))]));
-    a.dispose(); b.dispose();
-    if(result==null || !mounted) return;
-    setState(() {balance=result[0]; principal=result[1]; peak=math.max(peak,balance); history.add({'date':DateTime.now().toIso8601String(),'amount':balance,'principal':principal});});
-    final p=await SharedPreferences.getInstance();
-    await p.setInt('balance',balance); await p.setInt('principal',principal); await p.setInt('peak',peak); await p.setString('history',jsonEncode(history));
+    final result = await showDialog<Map<String,dynamic>>(
+      context: context,
+      builder: (_) => AssetDialog(balance: balance, principal: principal),
+    );
+    if(result == null || !mounted) return;
+    setState(() {
+      final day = (result['date'] as String).substring(0,10);
+      history.removeWhere((e) => (e['date'] as String).substring(0,10) == day);
+      history.add(result);
+      history.sort((a,b) => (a['date'] as String).compareTo(b['date'] as String));
+      balance = history.last['amount'] as int;
+      principal = history.last['principal'] as int;
+      peak = history.fold<int>(peak,(m,e)=>math.max(m,e['amount'] as int));
+    });
+    final p = await SharedPreferences.getInstance();
+    await p.setString('history',jsonEncode(history));
+    await p.setInt('balance',balance);
+    await p.setInt('principal',principal);
+    await p.setInt('peak',peak);
   }
   Future<void> selectTree(int value) async {
     setState(() => species = value);
@@ -81,6 +92,48 @@ class _GardenState extends State<Garden> with SingleTickerProviderStateMixin {
       NavigationDestination(icon:Icon(Icons.show_chart),label:'資産推移'),
       NavigationDestination(icon:Icon(Icons.local_florist),label:'木の選択')
     ]),
+  );
+}
+class AssetDialog extends StatefulWidget {
+  final int balance, principal;
+  const AssetDialog({super.key, required this.balance, required this.principal});
+  @override
+  State<AssetDialog> createState() => _AssetDialogState();
+}
+class _AssetDialogState extends State<AssetDialog> {
+  late final TextEditingController amount = TextEditingController(text: '${widget.balance}');
+  late final TextEditingController principal = TextEditingController(text: '${widget.principal}');
+  final form = GlobalKey<FormState>();
+  DateTime date = DateUtils.dateOnly(DateTime.now());
+  @override
+  void dispose() {
+    amount.dispose();
+    principal.dispose();
+    super.dispose();
+  }
+  String? validate(String? value) {
+    final n = int.tryParse((value ?? '').replaceAll(',', '').trim());
+    return n == null || n < 0 ? '0以上の整数を入力してください' : null;
+  }
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('資産を記録'),
+    content: SingleChildScrollView(child: Form(key:form, child:Column(mainAxisSize:MainAxisSize.min,children:[
+      ListTile(contentPadding:EdgeInsets.zero, title:const Text('記録日'), subtitle:Text(date.toIso8601String().substring(0,10)), trailing:const Icon(Icons.calendar_today), onTap:() async {
+        final picked = await showDatePicker(context:context,initialDate:date,firstDate:DateTime(1900),lastDate:DateTime.now());
+        if(picked != null && mounted) setState(()=>date=picked);
+      }),
+      TextFormField(controller:amount,keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'評価額（円）'),validator:validate),
+      TextFormField(controller:principal,keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'元本（円）'),validator:validate),
+    ]))),
+    actions:[
+      TextButton(onPressed:()=>Navigator.of(context).pop(),child:const Text('取消')),
+      FilledButton(onPressed:(){
+        if(!form.currentState!.validate()) return;
+        FocusScope.of(context).unfocus();
+        Navigator.of(context).pop({'date':date.toIso8601String(),'amount':int.parse(amount.text.replaceAll(',','').trim()),'principal':int.parse(principal.text.replaceAll(',','').trim())});
+      },child:const Text('保存')),
+    ],
   );
 }
 class TreePainter extends CustomPainter {
