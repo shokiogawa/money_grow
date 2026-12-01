@@ -10,7 +10,7 @@ class MoneyGrowApp extends StatefulWidget {
 }
 class _MoneyGrowAppState extends State<MoneyGrowApp>{
   late final router=GoRouter(routes:[
-    GoRoute(path:'/',builder:(_,_)=>const Garden(),routes:[
+    GoRoute(path:'/',builder:(_,__)=>const Garden(),routes:[
       GoRoute(path:'record',builder:(_,s){final a=s.extra as List<int>;return AssetDialog(balance:a[0],principal:a[1]);}),
       GoRoute(path:'trees',builder:(_,s)=>s.extra as TreeSelection),
     ]),
