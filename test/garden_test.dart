@@ -8,6 +8,16 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: Garden()));
     await tester.pump();
     expect(find.text('資産を記録する'), findsOneWidget);
+    await tester.tap(find.text('資産を記録する'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('記録日'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField).at(0), '6000000');
+    await tester.enterText(find.byType(TextFormField).at(1), '4000000');
+    await tester.tap(find.text('保存'));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(tester.takeException(), isNull);
+    expect(find.text('¥6,000,000'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 }
