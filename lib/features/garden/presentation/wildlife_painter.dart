@@ -21,27 +21,37 @@ class WildlifePainter extends CustomPainter {
       final w=3+5*math.sin(4*t).abs();
       oval(-w/2,-2,w,10,const Color(0xffe6b85e));oval(w/2,-2,w,10,const Color(0xffe6b85e));line(0,-5,0,4,dark,1);
     });
-    if(peak>=300000) at(-78+18*math.sin(t),7-9*math.pow(math.sin(2*t),2).toDouble(),(){
+    if(peak>=300000) {
+      at(-78+18*math.sin(t),7-9*math.pow(math.sin(2*t),2).toDouble(),(){
       oval(0,0,22,14,cream);oval(8,-7,12,12,cream);oval(5,-17,4,14,cream);oval(10,-17,4,14,cream);oval(-12,-2,7,7,Colors.white);oval(11,-8,2,2,dark);
-    });
-    if(peak>=1000000) at(35+10*math.sin(t),-5-24*math.pow(math.sin(t),2).toDouble(),(){
+      });
+    }
+    if(peak>=1000000) {
+      at(35+10*math.sin(t),-5-24*math.pow(math.sin(t),2).toDouble(),(){
       oval(10,-9,13,23,brown);oval(0,0,14,19,brown);oval(-5,-10,12,11,brown);oval(-7,-16,5,6,brown);oval(-8,-11,2,2,dark);oval(-3,3,7,10,cream);
-    });
-    if(peak>=3000000) at(85*math.cos(t),-100+17*math.sin(t),(){
+      });
+    }
+    if(peak>=3000000) {
+      at(85*math.cos(t),-100+17*math.sin(t),(){
       const blue=Color(0xff648c9e);
       oval(0,0,16,9,blue);oval(7,-4,8,8,blue);oval(10,-4,2,2,dark);
       line(11,-3,15,-2,const Color(0xffd9a14e),2);
       line(-2,0,-10,-8*math.cos(4*t),blue,4);
-    });
-    if(peak>=5000000) at(83+17*math.sin(t),5,(){
+      });
+    }
+    if(peak>=5000000) {
+      at(83+17*math.sin(t),5,(){
       for(var i=0;i<4;i++){final x=-12+i*7.0;line(x,0,x+3*math.sin(2*t+i*math.pi),14,brown,2.5);}
       oval(0,-6,33,17,brown);line(11,-8,17,-24,brown,8);oval(20,-25,14,9,brown);oval(15,-32,5,8,brown);oval(23,-26,2,2,dark);oval(-17,-10,6,6,cream);
-    });
-    if(peak>=10000000) at(-105+12*math.cos(t),-10,(){
+      });
+    }
+    if(peak>=10000000) {
+      at(-105+12*math.cos(t),-10,(){
       const fur=Color(0xff795b49);
       for(var i=0;i<4;i++){final x=-13+i*8.0;line(x,4,x+3*math.sin(2*t+i*math.pi),14,fur,6);}
       oval(0,-4,38,23,fur);oval(18,-10,19,18,fur);oval(12,-20,7,7,fur);oval(23,-20,7,7,fur);oval(25,-7,9,7,cream);oval(23,-13,2,2,dark);oval(29,-8,3,3,dark);
-    });
+      });
+    }
     canvas.restore();
   }
   @override
