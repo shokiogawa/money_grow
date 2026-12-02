@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../garden/presentation/tree_painter.dart';
+import '../../garden/presentation/wildlife_painter.dart';
 import '../../../core/utils/currency.dart';
 class HomePage extends StatelessWidget {
 final int balance,peak,species; final String gain; final bool profitable; final Animation<double> wind; final VoidCallback onRecord,onTrends,onTrees;
@@ -13,7 +14,7 @@ const HomePage({super.key,required this.balance,required this.peak,required this
     return Padding(padding:const EdgeInsets.all(16),child:Column(children:[
       const Text('総資産'),Text(yen(balance),style:const TextStyle(fontSize:36,fontWeight:FontWeight.bold)),
       Chip(label:Text(gain,style:TextStyle(color:profitable?Colors.green.shade800:Colors.red.shade800))),
-      Expanded(child:Container(width:double.infinity,decoration:BoxDecoration(borderRadius:BorderRadius.circular(24),gradient:const LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0xffdceef3),Color(0xffe8f0d5)])),child:RepaintBoundary(child:CustomPaint(painter:TreePainter(wind,peak,species),child:const SizedBox.expand())))),
+      Expanded(child:Container(width:double.infinity,decoration:BoxDecoration(borderRadius:BorderRadius.circular(24),gradient:const LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Color(0xffdceef3),Color(0xffe8f0d5)])),child:RepaintBoundary(child:CustomPaint(painter:TreePainter(wind,peak,species),foregroundPainter:WildlifePainter(wind,peak),child:const SizedBox.expand())))),
       const SizedBox(height:12),
       Card(child:Padding(padding:const EdgeInsets.all(14),child:Column(children:[
         Row(children:[Text('成長 Lv. ${level+1}',style:const TextStyle(fontWeight:FontWeight.bold)),const Spacer(),Flexible(child:Text(next==null?'最大成長':'次の成長 ${yen(next)}',textAlign:TextAlign.end))]),
